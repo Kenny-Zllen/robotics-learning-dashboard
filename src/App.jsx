@@ -41,6 +41,21 @@ function App() {
   ];
 
   const [selectedModule, setSelectedModule] = useState(modules[0]);
+  const [completedTasks, setCompletedTasks] = useState({});
+
+  const selectedTasks = selectedModule.tasks;
+  const completedCount = selectedTasks.filter(
+    (task) => completedTasks[`${selectedModule.title}-${task}`]
+  ).length;
+
+  const handleTaskToggle = (task) => {
+    const taskKey = `${selectedModule.title}-${task}`;
+
+    setCompletedTasks((currentCompletedTasks) => ({
+      ...currentCompletedTasks,
+      [taskKey]: !currentCompletedTasks[taskKey],
+    }));
+  };
 
   return (
     <main className="min-h-screen bg-slate-100 px-6 py-10">
@@ -107,30 +122,54 @@ function App() {
         </div>
 
         <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-5">
-            <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
-              Current Module
-            </p>
+          <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
+                Current Module
+              </p>
 
-            <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              {selectedModule.title} - Week 1 Tasks
-            </h2>
+              <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                {selectedModule.title} - Week 1 Tasks
+              </h2>
 
-            <p className="mt-2 text-slate-600">
-              Complete these tasks to build your foundation in{" "}
-              {selectedModule.title.toLowerCase()}.
-            </p>
+              <p className="mt-2 text-slate-600">
+                Complete these tasks to build your foundation in{" "}
+                {selectedModule.title.toLowerCase()}.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-700">
+              {completedCount} / {selectedTasks.length} completed
+            </div>
           </div>
 
           <ul className="space-y-3">
-            {selectedModule.tasks.map((task) => (
-              <li
-                key={task}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700"
-              >
-                {task}
-              </li>
-            ))}
+            {selectedTasks.map((task) => {
+              const taskKey = `${selectedModule.title}-${task}`;
+              const isCompleted = completedTasks[taskKey];
+
+              return (
+                <li
+                  key={task}
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-sm transition ${
+                    isCompleted
+                      ? "border-green-200 bg-green-50 text-slate-500"
+                      : "border-slate-200 bg-slate-50 text-slate-700"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(isCompleted)}
+                    onChange={() => handleTaskToggle(task)}
+                    className="mt-1 h-4 w-4"
+                  />
+
+                  <span className={isCompleted ? "line-through" : ""}>
+                    {task}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </section>
